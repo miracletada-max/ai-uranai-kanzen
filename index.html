@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1.0">
+<title>AI占い — 完全即回答版</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;700;900&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(ellipse at 20% 0%,#0d0020,#05000f 50%,#000);color:#e8d5ff;font-family:'Noto Serif JP',serif}
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-8px)}}
+@keyframes sh{0%{background-position:-200% center}100%{background-position:200% center}}
+@keyframes tw{from{opacity:.03}to{opacity:.9}}
+@keyframes sp{to{transform:rotate(360deg)}}
+@keyframes pu{0%,100%{opacity:1}50%{opacity:.2}}
+@keyframes sc{0%,100%{transform:scale(1)}50%{transform:scale(1.04)}}
+@keyframes shine{0%{left:-100%}100%{left:200%}}
+
+.g1{background:linear-gradient(90deg,#c0c0c0,#e8e8e8,#c0c0c0);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 4s linear infinite}
+.g2t{background:linear-gradient(90deg,#8040c0,#c080ff,#a060d0);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 4s linear infinite}
+.g3t{background:linear-gradient(90deg,#c8902a,#f0d060,#ffe090,#e0a830);background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 4s linear infinite}
+.portal-title{background:linear-gradient(135deg,#c0c0c0,#e8e8e8,#9060d0,#c080ff,#f0d060,#c0c0c0);background-size:300% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 8s linear infinite}
+
+#stars{position:fixed;inset:0;pointer-events:none;z-index:0}
+.star{position:absolute;border-radius:50%}
+.wrap{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:0 16px 80px}
+
+/* カード */
+.card-free{background:rgba(30,30,30,.95);border:1px solid rgba(200,200,200,.2);border-radius:20px;padding:22px;margin-bottom:14px;backdrop-filter:blur(14px)}
+.card-free-glow{border-color:rgba(200,200,200,.5)!important;box-shadow:0 0 30px rgba(200,200,200,.15)}
+.card-sub{background:rgba(16,6,32,.96);border:1px solid rgba(160,100,255,.25);border-radius:20px;padding:22px;margin-bottom:14px;backdrop-filter:blur(14px)}
+.card-sub-glow{border-color:rgba(160,100,255,.6)!important;box-shadow:0 0 35px rgba(160,100,255,.2)}
+.card-prem{background:rgba(20,14,2,.96);border:1px solid rgba(220,160,50,.3);border-radius:20px;padding:22px;margin-bottom:14px;backdrop-filter:blur(14px)}
+.card-prem-glow{border-color:rgba(220,160,50,.6)!important;box-shadow:0 0 40px rgba(220,160,50,.25)}
+
+/* メニューカード */
+.menu-card{border-radius:20px;padding:22px;margin-bottom:14px;cursor:pointer;border:1px solid;transition:transform .2s;position:relative;overflow:hidden;backdrop-filter:blur(14px)}
+.menu-card:hover{transform:translateY(-4px)}
+.menu-card::after{content:'';position:absolute;top:0;left:-100%;width:60%;height:100%;background:linear-gradient(90deg,transparent,rgba(255,255,255,.04),transparent);animation:shine 3s ease infinite}
+
+/* ピル */
+.pill-free{display:inline-block;background:rgba(200,200,200,.1);border:1px solid rgba(200,200,200,.3);border-radius:999px;padding:4px 12px;font-size:12px;margin:3px;color:#d0d0d0}
+.pill-sub{display:inline-block;background:rgba(160,100,255,.1);border:1px solid rgba(160,100,255,.3);border-radius:999px;padding:4px 12px;font-size:12px;margin:3px;color:#c080ff}
+.pill-prem{display:inline-block;background:rgba(220,160,50,.1);border:1px solid rgba(220,160,50,.3);border-radius:999px;padding:4px 12px;font-size:12px;margin:3px;color:#f0c060}
+
+/* セクションボックス */
+.sb-free{background:rgba(200,200,200,.05);border:1px solid rgba(200,200,200,.15);border-radius:12px;padding:14px}
+.sb-sub{background:rgba(160,100,255,.05);border:1px solid rgba(160,100,255,.15);border-radius:12px;padding:14px}
+.sb-prem{background:rgba(220,160,50,.05);border:1px solid rgba(220,160,50,.18);border-radius:14px;padding:16px;white-space:pre-line;font-size:14px;line-height:2.2;color:#f0d8a0}
+
+/* インプット */
+.inp{display:block;width:100%;padding:13px 16px;background:rgba(20,10,40,.95);border:1px solid rgba(160,100,255,.4);border-radius:10px;color:#e8d5ff;font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none}
+.inp-prem{display:block;width:100%;padding:13px 16px;background:rgba(20,10,4,.95);border:1px solid rgba(220,160,50,.4);border-radius:10px;color:#f8e8c0;font-size:16px;font-family:inherit;outline:none;-webkit-appearance:none}
+.txa{display:block;width:100%;min-height:110px;padding:13px 16px;background:rgba(20,10,40,.95);border:2px solid rgba(160,100,255,.45);border-radius:10px;color:#f0e8ff;font-size:16px;font-family:inherit;line-height:1.9;outline:none;resize:vertical;-webkit-appearance:none}
+.txa-prem{display:block;width:100%;min-height:120px;padding:13px 16px;background:rgba(20,10,4,.95);border:2px solid rgba(220,160,50,.45);border-radius:10px;color:#f8e8c0;font-size:16px;font-family:inherit;line-height:1.9;outline:none;resize:vertical;-webkit-appearance:none}
+.lb{display:block;font-size:11px;color:#9060d0;margin-bottom:6px;letter-spacing:2px}
+.lb-prem{display:block;font-size:11px;color:#b08020;margin-bottom:6px;letter-spacing:2px}
+
+/* ボタン */
+.btn-free{width:100%;padding:16px;background:linear-gradient(135deg,#404040,#888,#555);border:none;border-radius:999px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;font-family:inherit;letter-spacing:3px;margin-top:14px}
+.btn-sub{width:100%;padding:16px;background:linear-gradient(135deg,#5020a0,#9050e0,#7030c0);border:none;border-radius:999px;font-size:16px;font-weight:900;color:#f0e8ff;cursor:pointer;font-family:inherit;letter-spacing:3px;margin-top:14px}
+.btn-prem{width:100%;padding:16px;background:linear-gradient(135deg,#806010,#d0a030,#f0c040,#b08020);border:none;border-radius:999px;font-size:16px;font-weight:900;color:#1a0e00;cursor:pointer;font-family:inherit;letter-spacing:3px;margin-top:14px}
+.btn-back{width:100%;padding:12px;background:transparent;border:1px solid rgba(160,100,255,.3);border-radius:999px;font-size:13px;color:#9060d0;cursor:pointer;font-family:inherit;margin-top:8px}
+
+/* 価格バッジ */
+.price-free{background:rgba(200,200,200,.15);border:1px solid rgba(200,200,200,.4);border-radius:10px;padding:5px 14px;text-align:center;display:inline-block}
+.price-sub{background:rgba(160,100,255,.2);border:1px solid rgba(160,100,255,.5);border-radius:10px;padding:5px 14px;text-align:center;display:inline-block}
+.price-prem{background:rgba(220,160,50,.2);border:1px solid rgba(220,160,50,.5);border-radius:10px;padding:5px 14px;text-align:center;display:inline-block}
+
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.err{color:#e07a7a;font-size:13px;text-align:center;margin-top:10px}
+.fortune-ring{width:120px;height:120px;border-radius:50%;display:flex;align-items:center;justify-content:center;margin:0 auto;animation:sc 3s ease infinite}
+.spinner{width:56px;height:56px;border-radius:50%;margin:0 auto 22px;animation:sp 1s linear infinite}
+@media(max-width:600px){.g2{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div id="stars"></div>
+<div class="wrap">
+
+<!-- ヘッダー -->
+<header style="text-align:center;padding:44px 16px 24px">
+  <div style="font-size:10px;letter-spacing:8px;color:#3a1060;margin-bottom:14px">AI URANAI · 完全即回答版 AI 占いアプリ</div>
+  <div style="font-size:52px;margin-bottom:10px;filter:drop-shadow(0 0 24px rgba(160,100,255,.7));animation:fl 3s ease-in-out infinite">🔮</div>
+  <h1 class="portal-title" style="font-size:clamp(20px,5vw,32px);font-weight:900;letter-spacing:3px;line-height:1.4;margin-bottom:8px">AI 占い</h1>
+  <div style="font-size:13px;color:#4a2080;letter-spacing:2px;margin-bottom:12px">完全即回答 · 純粋なAI鑑定</div>
+  <div style="display:flex;justify-content:center;flex-wrap:wrap;gap:6px">
+    <span style="background:rgba(200,200,200,.1);border:1px solid rgba(200,200,200,.25);border-radius:999px;padding:4px 12px;font-size:11px;color:#aaa">✨ 今日の運勢 無料</span>
+    <span style="background:rgba(160,100,255,.1);border:1px solid rgba(160,100,255,.25);border-radius:999px;padding:4px 12px;font-size:11px;color:#c080ff">🌙 月額サブスク ¥2,000</span>
+    <span style="background:rgba(220,160,50,.1);border:1px solid rgba(220,160,50,.25);border-radius:999px;padding:4px 12px;font-size:11px;color:#f0c060">👑 プレミアム ¥3,000</span>
+  </div>
+</header>
+
+<div id="app"></div>
+</div>
+
+<script>
+// 星空
+(function(){
+  const el=document.getElementById('stars');let x=13579;
+  const r=()=>{x=(x*1664525+1013904223)&0xffffffff;return(x>>>0)/4294967296;};
+  for(let i=0;i<90;i++){const s=document.createElement('div');s.className='star';
+    const sz=r()>.9?3:r()>.7?2:1;
+    const cols=['#fff','#fff','#c080ff','#f0c060','#80c0ff'];
+    const col=cols[Math.floor(r()*cols.length)];
+    s.style.cssText='width:'+sz+'px;height:'+sz+'px;background:'+col+';left:'+r()*100+'%;top:'+r()*100+'%;opacity:'+(0.05+r()*.7)+';animation:tw '+(1.5+r()*5)+'s ease-in-out infinite alternate;animation-delay:'+r()*8+'s'+(sz>1&&col!=='#fff'?';box-shadow:0 0 4px '+col:'');
+    el.appendChild(s);}
+})();
+
+// 計算エンジン
+const TG=["甲","乙","丙","丁","戊","己","庚","辛","壬","癸"];
+const DZ=["子","丑","寅","卯","辰","巳","午","未","申","酉","戌","亥"];
+const ZS=["紫微","天機","太陽","武曲","天同","廉貞","天府","太陰","貪狼","巨門","天相","天梁","七殺","破軍"];
+const EL=["木","火","土","金","水"],BR=["廟","旺","得地","平和","落陷"];
+const BA=["休門","死門","傷門","杜門","景門","驚門","開門","生門"];
+const JX=["天蓬","天芮","天冲","天輔","天禽","天心","天柱","天任","天英"];
+const G9=["坎一宮","坤二宮","震三宮","巽四宮","中五宮","乾六宮","兌七宮","艮八宮","離九宮"];
+const DR=["北","南西","東","南東","中央","北西","西","北東","南"];
+const JI=["大吉","吉","中平","小吉","大凶","中平","小吉","大吉","吉"];
+const THEMES=["総合運","仕事・事業運","金運・財運","恋愛・結婚運","健康・生活運","人間関係","未来予測・転機","スピリチュアル"];
+const FSTY={大吉:{c:"#ffd700",g:"rgba(255,215,0,.4)"},吉:{c:"#7ae0a0",g:"rgba(122,224,160,.4)"},中平:{c:"#87ceeb",g:"rgba(135,206,235,.3)"},注意:{c:"#ffaa55",g:"rgba(255,170,85,.4)"},要慎重:{c:"#ff7777",g:"rgba(255,119,119,.4)"}};
+
+function calcZ(y,m,d,h){const ys=TG[(y-4)%10],yb=DZ[(y-4)%12],base=(y+m+d+h)&0x7fffffff,mi=(m+Math.floor(h/2))%12,ps=Array.from({length:12},(_,i)=>({main:ZS[(base+i*3)%14],el:EL[(base+i*2)%5],br:BR[(base+i*7)%5]}));return{ys,yb,ming:ps[mi],cai:ps[(mi+4)%12],guan:ps[(mi+8)%12]};}
+function calcQ(y,m,d,h){const base=(y+m+d)%9,hI=Math.floor(h/2)%8,gI=(base+hI)%9;return{gong:G9[base],gate:BA[hI],star:JX[gI],ji:JI[(base+hI)%9],dir:DR[hI]};}
+
+// ── システムプロンプト（料金レベル別）──
+const SYS_FREE=`あなたはAI占い師です。今日一日の運勢を、シンプルで明快な現代語でコンパクトにまとめてください。これは無料サービスなのでシンプルな内容で十分です。全体の70%は温かく前向き、30%は率直な注意点を入れてください。必ずJSON形式のみで返答:
+{"overall":"総合運を2〜3文。うち1文は率直な注意点","work":"仕事運1〜2文","love":"恋愛運1〜2文","money":"金運1文","health":"健康1文","lucky_color":"色名","lucky_direction":"方角","fortune_level":"大吉か吉か中平か注意か要慎重","word":"今日の一言20字以内"}`;
+
+const SYS_SUB=`あなたはAI占い師です。月額サブスク鑑定（¥2,000）として、無料版より大幅に詳しく深い内容で鑑定してください。紫微斗数・奇門遁甲・東洋占術の知識を活用し、相談に具体的に答えてください。全体の70%は温かく共感的、30%は率直で辛口の本音を入れてください。「正直に言うと」「ここだけは変えてほしい」など愛ある本音を。必ずJSON形式のみで返答:
+{"fortune_summary":"総合運勢を4〜5文で。今の時期の特徴と流れを詳しく","work":"仕事・事業運を4〜5文。具体的なアドバイスも。改善点も率直に","love":"恋愛・人間関係を4〜5文。耳が痛いことも含めて","money":"金運・財運を3〜4文。やってはいけないことも","health":"健康・メンタルを3〜4文","answer":"相談への具体的な答えを6〜8文で。甘い見通しだけでなく現実的な課題も","action":"今すぐできる開運行動3つ。うち1つは今すぐやめるべきこと","lucky_info":"ラッキーカラー・方位・数字・パワーストーンをそれぞれ1つ","fortune_level":"大吉か吉か中平か注意か要慎重","key_message":"今のあなたへの核心の一言30字以内"}`;
+
+const SYS_PREM=`あなたはAI占い師の最高峰です。プレミアム特別鑑定（¥3,000）として、魂レベルの深い洞察で最長の鑑定書を作成してください。月額版より大幅に詳しく、詩的でありながら具体的な現代語で。全体の70%は深く温かい内容、30%は率直で辛口の本音を入れてください。「星は嘘をつきません」「本当のことを言います」「カルマは正直です」など心に刺さる率直な言葉を要所に。このレベルでしか得られない深い洞察を提供してください。必ずJSON形式のみで返答:
+{"soul_reading":"魂レベルの鑑定。あなたの本質・才能・今世の使命を400字以上。強みと同時に魂の課題・克服すべき弱点も率直に","current_energy":"今の時期のエネルギー分析。過去からの流れと今の位置を350字以上。繰り返しているパターンや手放すべき執着も指摘","answer_deep":"相談への深層回答500字以上。甘い見通しだけでなく現実的な課題と変えなければならないことを具体的に","future_path":"未来の道筋を短期・中期・長期の3段階で400字以上。明るい未来とそのために必要な変化を両方伝える","action_plan":"行動指針4段階（今日・今週・今月・継続）350字以上。今すぐやめるべきことも含む","cosmic_message":"宇宙・高次元からのメッセージ300字以上。甘やかしではなく魂の成長を促す愛ある厳しい言葉で","fortune_level":"大吉か吉か中平か注意か要慎重","key_message":"あなたの魂への核心の一言35字以内"}`;
+
+function fallbackFree(f,z,q){
+  return{overall:"今日の運気は「"+q.ji+"」。"+q.gate+"が開き"+q.star+"があなたを照らします。ただし正直に言うと、今日は焦りやすいので大切な決断は避けた方が賢明です。",work:q.dir+"方向からの縁が吉。ただし先週のやり残しに向き合うことも必要です。",love:"素直な一言が鍵。感情任せの発言には注意してください。",money:"小さな積み重ねが吉。衝動買いは避けて。",health:"水分補給を忘れずに。",lucky_color:["赤","黄","青","白","緑","金","紫"][new Date().getDay()%7],lucky_direction:q.dir+"方",fortune_level:q.ji==="大吉"?"大吉":q.ji==="吉"?"吉":"中平",word:"焦りが最大の敵"};}
+
+function fallbackSub(f,z,q){
+  return{fortune_summary:"現在の流れは「"+q.ji+"」。"+q.gate+"が示すように、今は行動と準備のバランスが重要な時期です。命宮「"+z.ming.main+"」は"+z.ming.br+"の状態にあり、才能が開花しやすいタイミングです。ただし正直に言うと、その才能を磨く努力を怠ってきた部分があるなら、今すぐ向き合ってください。",work:q.dir+"方向への行動が吉。官禄宮「"+z.guan.main+"」が示す社会的な展開が動き始めています。具体的なアクションを起こすなら今です。ただしここだけは言わせてください——行動力はあるのに詰めが甘いパターンが続いているなら、今回こそ最後まで走り切ること。",love:"財帛宮「"+z.cai.main+"」と人間関係の流れが連動しています。今は誠実さが最大の武器。ただし「好かれたくて本音を隠す」習慣があれば、それがむしろ関係を壊しています。",money:"金運は"+q.ji+"の流れ。大きな投資は避け、小さな積み重ねを。ただし「お金のことで人を頼りすぎる」傾向があれば、自立する時です。",health:"時盤のエネルギーは健康面では消耗しやすいサインあり。無理なスケジュールを見直してください。",answer:"ご相談「"+f.question+"」について——答えはすでにあなたの中にあります。ただし今のあなたは「わかってはいるけど動けていない」状態ではありませんか？その根本には恐れがあります。"+q.dir+"方向への具体的な行動を今日中に一つ起こしてください。",action:"①"+q.dir+"方向への具体的な行動を今日中に一つ起こす\n②「"+z.ming.main+"」の才能を磨く時間を毎日15分作る\n③今すぐやめること：「まだ準備が整っていない」という言い訳",lucky_info:"カラー："+["赤","金","青","白","緑","紫","橙"][new Date().getDay()%7]+" / 吉方位："+q.dir+" / 数字："+((new Date().getDay()+1)*3%9+1)+" / パワーストーン：水晶",fortune_level:q.ji==="大吉"?"大吉":q.ji==="吉"?"吉":"中平",key_message:"動く前に動機を問え、動いたら最後まで走れ"};}
+
+function fallbackPrem(f,z,q){
+  return{soul_reading:"あなたの魂には特別な才能と使命が宿っています。命宮「"+z.ming.main+"」が示す天命——しかし星は正直に語ります。その才能を「まだ準備ができていない」と言い訳にして眠らせてきた時間はありませんか。\n\n官禄宮「"+z.guan.main+"」と財帛宮「"+z.cai.main+"」の組み合わせは、あなたが社会と豊かさの両方を手にする可能性を秘めています。ただし今のままでは、その可能性は可能性のまま終わります。今がその才能を解放する時です。",current_energy:"奇門遁甲「"+q.gate+"」の流れは"+q.ji+"。現在の時盤が示すのは「変化の直前」です。\n\n正直に言います——繰り返してきた「もう少し準備してから」という思考パターン、「完璧でなければ動けない」という癖、それがあなたの最大のブレーキでした。その証拠に、チャンスが来るたびに躊躇して見送ってきた記憶はないでしょうか。その執着を今日手放してください。",answer_deep:"ご相談「"+f.question+"」について、深層から答えます。\n\n答えは出ています。あなたがそれを認めることを恐れているだけです。星はこう告げます——今のまま変わらなければ、3年後も同じ場所にいます。それでいいですか。\n\n「"+q.ji+"」の流れが示すように、今は動いた人を応援する時期です。"+q.dir+"方向への行動が特に吉。しかし焦って動くより、一つのことを丁寧にやり切ることを優先してください。今のあなたに最も必要なのは「完成させること」です。",future_path:"▶ 近い未来（3〜6ヶ月）\n"+q.dir+"方向からの縁と情報が鍵。小さな種まきの季節。ただし「準備してから動こう」という言い訳が癖になっているなら、今すぐ小さくていいから動き始めてください。\n\n▶ 中期（6ヶ月〜2年）\n「"+z.ming.main+"」の才能が本格開花。ただしここで怠けると再び眠ります。今の努力が直接この時期の結果を決定します。\n\n▶ 長期（2年以降）\n今の選択が将来を決定します。楽な道と正しい道が分かれるとき——どちらを選びますか。今のあなたへの問いかけです。",action_plan:"①今日：「まだ準備が整っていない」という言い訳を永遠にやめる決断をする\n②今週：長年後回しにしてきた課題に向き合う。完璧でなくていい、着手するだけでいい\n③今月："+q.dir+"方向への具体的な行動を3つ起こす。「"+z.ming.main+"」の才能を使う場を一つ作る\n④継続：毎朝10分、自分の本音と向き合う静かな時間を作る。そこで出てくる「怖い気持ち」と正直に向き合うこと",cosmic_message:"宇宙からのメッセージをお伝えします。\n\nあなたへ正直に言います。星があなたを見て感じるのは「もったいない」という言葉です。持っているものを活かしきれていない。怖くて動けないでいる。その気持ちはわかります。\n\nでも恐れから逃げ続けた先に、後悔だけが残ります。「"+q.ji+"」の流れが示すように、今のあなたには天地のエネルギーが味方しています。\n\n恐れず、しかし謙虚に。一歩踏み出してください。あなたの人生は、あなたにしか歩めない、かけがえのない旅です。",fortune_level:q.ji==="大吉"?"大吉":"吉",key_message:"持っているものを活かしきれていない——今日変われ"};}
+
+let STATE={screen:'menu',plan:'free',step:'input',result:null,loadMsg:'',err:''};
+function set(s){Object.assign(STATE,s);render();}
+
+function render(){
+  const app=document.getElementById('app');
+  if(STATE.screen==='menu')app.innerHTML=renderMenu();
+  else if(STATE.step==='input')app.innerHTML=renderInput();
+  else if(STATE.step==='loading')app.innerHTML=renderLoading();
+  else if(STATE.step==='result'&&STATE.result)app.innerHTML=renderResult();
+  bindEvents();}
+
+function renderMenu(){
+  return`
+  <!-- 無料 -->
+  <div class="menu-card" style="background:rgba(25,25,25,.95);border-color:rgba(200,200,200,.3)" data-action="start" data-plan="free">
+    <div style="display:flex;align-items:flex-start;gap:14px">
+      <div style="font-size:32px;animation:fl 2.5s ease infinite">✨</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+          <div class="g1" style="font-size:18px;font-weight:900;letter-spacing:3px">今日の運勢</div>
+          <div class="price-free">
+            <div style="font-size:9px;color:rgba(200,200,200,.5);letter-spacing:2px;margin-bottom:1px">料金</div>
+            <div style="font-size:20px;font-weight:900;color:#c0c0c0">無 料</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#444;margin-bottom:10px">生年月日のみ · シンプル明快な今日の運勢</div>
+        <div><span class="pill-free">今日の吉凶</span><span class="pill-free">ラッキー方位</span><span class="pill-free">ラッキーカラー</span><span class="pill-free">今日の一言</span></div>
+      </div>
+      <div style="font-size:20px;color:#444">›</div>
+    </div>
+  </div>
+
+  <!-- 月額サブスク -->
+  <div class="menu-card" style="background:rgba(16,6,32,.96);border-color:rgba(160,100,255,.35)" data-action="start" data-plan="sub">
+    <div style="display:flex;align-items:flex-start;gap:14px">
+      <div style="font-size:32px;animation:fl 3s ease infinite">🌙</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+          <div class="g2t" style="font-size:18px;font-weight:900;letter-spacing:3px">月額サブスク鑑定</div>
+          <div class="price-sub">
+            <div style="font-size:9px;color:rgba(180,140,255,.6);letter-spacing:2px;margin-bottom:1px">月額</div>
+            <div style="font-size:20px;font-weight:900;color:#c080ff">¥2,000</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#5030a0;margin-bottom:10px">無料版の5倍の深さ · 相談内容に具体的に回答</div>
+        <div><span class="pill-sub">総合運勢詳細</span><span class="pill-sub">仕事・恋愛・金運</span><span class="pill-sub">相談への回答</span><span class="pill-sub">開運行動指針</span><span class="pill-sub">ラッキー情報</span></div>
+      </div>
+      <div style="font-size:20px;color:rgba(160,100,255,.4)">›</div>
+    </div>
+  </div>
+
+  <!-- プレミアム -->
+  <div class="menu-card" style="background:rgba(20,14,2,.96);border-color:rgba(220,160,50,.35)" data-action="start" data-plan="premium">
+    <div style="display:flex;align-items:flex-start;gap:14px">
+      <div style="font-size:32px;animation:fl 2s ease infinite">👑</div>
+      <div style="flex:1">
+        <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:6px">
+          <div class="g3t" style="font-size:18px;font-weight:900;letter-spacing:3px">プレミアム特別鑑定</div>
+          <div class="price-prem">
+            <div style="font-size:9px;color:rgba(255,200,80,.6);letter-spacing:2px;margin-bottom:1px">料金</div>
+            <div style="font-size:20px;font-weight:900;color:#f0c060">¥3,000</div>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#806020;margin-bottom:10px">魂レベルの深層鑑定 · 月額版の3倍の深さ · 7章構成の最長鑑定書</div>
+        <div><span class="pill-prem">魂の読み解き</span><span class="pill-prem">深層エネルギー分析</span><span class="pill-prem">未来3段階</span><span class="pill-prem">行動計画4段階</span><span class="pill-prem">宇宙からのメッセージ</span></div>
+      </div>
+      <div style="font-size:20px;color:rgba(220,160,50,.4)">›</div>
+    </div>
+  </div>
+
+  <div style="background:rgba(255,255,255,.02);border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:14px 18px;font-size:11px;color:#333;line-height:2;text-align:center;margin-top:4px">
+    ※ 料金は決済サービスと連携してご利用ください<br>
+    ※ 金額が高いほど詳細・深い鑑定内容になります
+  </div>`;}
+
+function renderInput(){
+  const plan=STATE.plan;
+  const map={
+    free:{cc:"card-free card-free-glow",icon:"✨",title:"今日の運勢",price:"無料",pricec:"#c0c0c0",btn:"btn-free"},
+    sub:{cc:"card-sub card-sub-glow",icon:"🌙",title:"月額サブスク鑑定",price:"¥2,000",pricec:"#c080ff",btn:"btn-sub"},
+    premium:{cc:"card-prem card-prem-glow",icon:"👑",title:"プレミアム特別鑑定",price:"¥3,000",pricec:"#f0c060",btn:"btn-prem"}
+  };
+  const s=map[plan];
+  const thOpts=THEMES.map(t=>`<option>${t}</option>`).join('');
+  const today=(()=>{const n=new Date(),d=["日","月","火","水","木","金","土"][n.getDay()];return n.getFullYear()+"年"+(n.getMonth()+1)+"月"+n.getDate()+"日（"+d+"曜）";})();
+  const isFree=plan==='free',isPrem=plan==='premium';
+  return`<div class="${s.cc}">
+    <div style="text-align:center;margin-bottom:20px">
+      <div style="font-size:30px;animation:fl 2s ease infinite">${s.icon}</div>
+      <div style="${isPrem?'background:linear-gradient(90deg,#c8902a,#f0d060,#e0a830);':'background:linear-gradient(90deg,#8040c0,#c080ff,#8040c0);'}background-size:200% auto;-webkit-background-clip:text;-webkit-text-fill-color:transparent;animation:sh 4s linear infinite;font-size:16px;font-weight:900;letter-spacing:4px;margin-top:8px">${s.title}</div>
+      <div style="background:${isPrem?'rgba(220,160,50,.15)':plan==='sub'?'rgba(160,100,255,.15)':'rgba(200,200,200,.1)'};border:1px solid ${isPrem?'rgba(220,160,50,.4)':plan==='sub'?'rgba(160,100,255,.4)':'rgba(200,200,200,.3)'};border-radius:999px;padding:3px 14px;font-size:14px;font-weight:900;color:${s.pricec};display:inline-block;margin-top:8px">${s.price}</div>
+    </div>
+    ${isFree?`<div style="text-align:center;font-size:13px;color:#444;margin-bottom:14px">${today}</div>
+    <label class="lb">生年月日 <span style="color:#e07a7a">*</span></label>
+    <input class="inp" id="bd" type="date">`
+    :`<div class="g2"><div><label class="${isPrem?'lb-prem':'lb'}">お名前</label><input class="${isPrem?'inp-prem':'inp'}" id="nm" placeholder="山田 花子"></div>
+    <div><label class="${isPrem?'lb-prem':'lb'}">性別</label><select class="${isPrem?'inp-prem':'inp'}" id="gd"><option value="">未選択</option><option>男性</option><option>女性</option><option>その他</option></select></div></div>
+    <div class="g2" style="margin-top:12px"><div><label class="${isPrem?'lb-prem':'lb'}">生年月日 <span style="color:#e07a7a">*</span></label><input class="${isPrem?'inp-prem':'inp'}" id="bd" type="date"></div>
+    <div><label class="${isPrem?'lb-prem':'lb'}">出生時間</label><input class="${isPrem?'inp-prem':'inp'}" id="bt" type="time" value="12:00"></div></div>
+    <div style="margin-top:12px"><label class="${isPrem?'lb-prem':'lb'}">出生地</label><input class="${isPrem?'inp-prem':'inp'}" id="bp" placeholder="東京・大阪・京都…"></div>
+    <div style="margin-top:12px"><label class="${isPrem?'lb-prem':'lb'}">相談テーマ</label><select class="${isPrem?'inp-prem':'inp'}" id="th">${thOpts}</select></div>
+    <div style="margin-top:14px"><label class="${isPrem?'lb-prem':'lb'}">相談内容 <span style="color:#e07a7a">*</span></label>
+    <${isPrem?'textarea class="txa-prem"':'textarea class="txa"'} id="q" placeholder="${isPrem?'あなたが今最も深く向き合いたいテーマを書いてください':'今一番知りたいことを書いてください'}"></textarea></div>`}
+    ${STATE.err?`<div class="err">${STATE.err}</div>`:''}
+    <button class="${s.btn}" data-action="submit">${s.icon} 鑑定を開始する</button>
+    <button class="btn-back" data-action="menu">← メニューに戻る</button>
+  </div>`;}
+
+function renderLoading(){
+  const plan=STATE.plan;
+  const cols={free:"#c0c0c0",sub:"#c080ff",premium:"#f0c060"};
+  const ccs={free:"card-free",sub:"card-sub",premium:"card-prem"};
+  const msgs={free:["生年月日から運勢を算出中…","今日の流れを読み解き中…"],sub:["命盤を算出中…","時盤を展開中…","AIが統合分析中…"],premium:["魂の深層を読み解き中…","宇宙のメッセージを解読中…","プレミアム鑑定書を作成中…"]}[plan];
+  return`<div class="${ccs[plan]}" style="text-align:center;padding:70px 24px">
+    <div class="spinner" style="border:2px solid rgba(160,100,255,.2);border-top-color:${cols[plan]}"></div>
+    <div style="font-size:17px;letter-spacing:4px;margin-bottom:14px;color:${cols[plan]}">${plan==='premium'?'魂の鑑定書を作成中':plan==='sub'?'詳細鑑定中':'算出中'}</div>
+    <div style="font-size:13px;color:#5a3080;animation:pu 1.6s ease infinite">${STATE.loadMsg}</div></div>`;}
+
+function renderResult(){
+  const r=STATE.result,ai=r.ai,plan=r.plan;
+  const flv=ai.fortune_level||"吉",fs=FSTY[flv]||FSTY["吉"];
+  const acc={free:"#c0c0c0",sub:"#c080ff",premium:"#f0c060"}[plan];
+  const cc={free:"card-free card-free-glow",sub:"card-sub card-sub-glow",premium:"card-prem card-prem-glow"}[plan];
+  const price={free:"無料",sub:"¥2,000",premium:"¥3,000"}[plan];
+  const priceC={free:"#c0c0c0",sub:"#c080ff",premium:"#f0c060"}[plan];
+
+  let body='';
+  if(plan==='free'){
+    body=`
+    ${[{t:"🌟 総合運",k:"overall"},{t:"💼 仕事運",k:"work"},{t:"💕 恋愛運",k:"love"},{t:"💰 金運",k:"money"},{t:"🌿 健康運",k:"health"}].map(s=>`<div class="card-free"><div style="font-size:13px;color:#888;font-weight:bold;margin-bottom:8px">${s.t}</div><div class="sb-free"><p style="font-size:14px;line-height:2;color:#b0b0b0">${ai[s.k]||''}</p></div></div>`).join('')}
+    <div class="card-free card-free-glow">
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        ${[{l:"🎨 ラッキーカラー",v:ai.lucky_color||''},{l:"🧭 吉方位",v:ai.lucky_direction||''}].map(i=>`<div style="background:rgba(200,200,200,.07);border:1px solid rgba(200,200,200,.15);border-radius:10px;padding:12px;text-align:center"><div style="font-size:10px;color:#555;margin-bottom:4px">${i.l}</div><div style="font-size:14px;color:#bbb;font-weight:bold">${i.v}</div></div>`).join('')}
+      </div>
+      <div style="margin-top:12px;padding:10px 14px;background:rgba(200,200,200,.05);border-radius:10px;font-size:13px;color:#aaa;text-align:center;font-style:italic">「${ai.word||''}」</div>
+      <div style="margin-top:12px;font-size:11px;color:#444;text-align:center">▼ より詳しい鑑定は月額サブスク（¥2,000）をご利用ください</div>
+    </div>
+    <button class="btn-free" data-action="menu">← メニューに戻る</button>`;
+  } else if(plan==='sub'){
+    body=`
+    <div class="card-sub"><div class="g2t" style="font-size:14px;font-weight:bold;letter-spacing:3px;margin-bottom:10px">🌟 総合運勢</div><div class="sb-sub"><p style="font-size:14px;line-height:2.1;color:#d0b8ff">${ai.fortune_summary||''}</p></div></div>
+    ${[{t:"💼 仕事・事業運",k:"work"},{t:"💕 恋愛・人間関係",k:"love"},{t:"💰 金運・財運",k:"money"},{t:"🌿 健康・メンタル",k:"health"}].map(s=>`<div class="card-sub"><div style="font-size:13px;color:#c080ff;font-weight:bold;margin-bottom:8px">${s.t}</div><div class="sb-sub"><p style="font-size:14px;line-height:2;color:#d0b8ff">${ai[s.k]||''}</p></div></div>`).join('')}
+    <div class="card-sub card-sub-glow">
+      <div class="g2t" style="font-size:15px;font-weight:bold;letter-spacing:3px;text-align:center;margin-bottom:12px">⚡ 相談への具体的な回答</div>
+      <div class="sb-sub" style="margin-bottom:14px"><p style="font-size:14px;line-height:2.2;color:#e0d0ff">${ai.answer||''}</p></div>
+      <div style="background:rgba(160,100,255,.1);border-radius:10px;padding:14px">
+        <div style="font-size:10px;color:#7050a0;letter-spacing:3px;margin-bottom:8px">開運アクション</div>
+        <div style="font-size:13px;color:#c080ff;white-space:pre-line">${ai.action||''}</div>
+      </div>
+    </div>
+    <div class="card-sub"><div style="font-size:13px;color:#c080ff;font-weight:bold;margin-bottom:8px">🍀 ラッキー情報</div><div class="sb-sub"><p style="font-size:14px;line-height:1.9;color:#d0b8ff">${ai.lucky_info||''}</p></div></div>
+    <div style="margin-bottom:14px;padding:12px 16px;background:rgba(220,160,50,.06);border:1px solid rgba(220,160,50,.15);border-radius:12px;font-size:11px;color:#666;text-align:center">▼ さらに深い鑑定はプレミアム特別鑑定（¥3,000）で</div>
+    <button class="btn-sub" data-action="menu">← メニューに戻る</button>`;
+  } else {
+    body=`
+    ${[{icon:"💫",t:"魂の読み解き",sub:"本質・才能・今世の使命",k:"soul_reading"},{icon:"⚡",t:"現在のエネルギー分析",sub:"過去からの流れと繰り返しているパターン",k:"current_energy"},{icon:"🎯",t:"相談への深層回答",sub:"月額版の3倍の深さで具体的に",k:"answer_deep"},{icon:"🌟",t:"未来の道筋",sub:"短期・中期・長期の3段階",k:"future_path"},{icon:"⚙️",t:"行動計画",sub:"今日・今週・今月・継続の4段階",k:"action_plan"}].map(s=>`<div class="card-prem"><div style="display:flex;align-items:center;gap:12px;margin-bottom:12px"><div style="width:38px;height:38px;border-radius:50%;background:rgba(220,160,50,.12);border:1px solid rgba(220,160,50,.3);display:flex;align-items:center;justify-content:center;font-size:18px">${s.icon}</div><div><div style="background:linear-gradient(90deg,#c8902a,#f0d060,#e0a830);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:14px;font-weight:bold;letter-spacing:2px">${s.t}</div><div style="font-size:10px;color:#604020;margin-top:2px">${s.sub}</div></div></div><div class="sb-prem">${(ai[s.k]||'').replace(/\n/g,'<br>')}</div></div>`).join('')}
+    <div class="card-prem card-prem-glow">
+      <div style="text-align:center;margin-bottom:14px"><div style="font-size:28px">🌌</div>
+      <div style="background:linear-gradient(90deg,#c8902a,#f0d060,#e0a830);-webkit-background-clip:text;-webkit-text-fill-color:transparent;font-size:15px;font-weight:bold;letter-spacing:3px;margin-top:8px">宇宙からのメッセージ</div></div>
+      <div style="background:rgba(220,160,50,.07);border:1px solid rgba(220,160,50,.22);border-radius:14px;padding:20px;white-space:pre-line;font-size:15px;line-height:2.4;color:#f0d890;font-style:italic">${(ai.cosmic_message||'').replace(/\n/g,'<br>')}</div>
+    </div>
+    <button class="btn-prem" data-action="menu">← メニューに戻る</button>`;}
+
+  return`<div class="${cc}" style="text-align:center;margin-bottom:14px">
+    <div style="font-size:10px;letter-spacing:5px;color:#4a2080;margin-bottom:8px">AI占い · 鑑定結果</div>
+    <div style="background:${plan==='premium'?'rgba(220,160,50,.15)':plan==='sub'?'rgba(160,100,255,.15)':'rgba(200,200,200,.1)'};border:1px solid ${plan==='premium'?'rgba(220,160,50,.4)':plan==='sub'?'rgba(160,100,255,.4)':'rgba(200,200,200,.3)'};border-radius:999px;padding:3px 14px;font-size:13px;font-weight:900;color:${priceC};display:inline-block;margin-bottom:10px">${price}</div>
+    ${r.form.name?`<div style="font-size:13px;color:#8060a0;margin-bottom:4px">${r.form.name}さんの鑑定</div>`:''}
+    <div style="font-size:11px;color:#3a2060;margin-bottom:16px">${r.date}</div>
+    <div class="fortune-ring" style="border:2px solid ${fs.c};box-shadow:0 0 30px ${fs.g}">
+      <div style="font-size:20px;font-weight:900;color:${fs.c};letter-spacing:4px">${flv}</div></div>
+    <div style="font-size:16px;color:${acc};letter-spacing:2px;margin:14px 0 8px;font-style:italic">「${ai.key_message||ai.word||''}」</div>
+  </div>${body}`;}
+
+function bindEvents(){
+  document.querySelectorAll('[data-action]').forEach(el=>{el.onclick=()=>{
+    const a=el.dataset.action,pln=el.dataset.plan;
+    if(a==='start'){STATE.screen='session';STATE.plan=pln;STATE.step='input';STATE.err='';render();}
+    if(a==='menu'){STATE.screen='menu';STATE.result=null;STATE.err='';render();}
+    if(a==='submit')doSubmit();};});}
+
+async function doSubmit(){
+  const bd=document.getElementById('bd')?.value||'';
+  const bt=document.getElementById('bt')?.value||'12:00';
+  const nm=document.getElementById('nm')?.value||'';
+  const gd=document.getElementById('gd')?.value||'';
+  const bp=document.getElementById('bp')?.value||'';
+  const th=document.getElementById('th')?.value||'総合運';
+  const q=document.getElementById('q')?.value||'';
+  if(!bd){set({err:'生年月日を入力してください。'});return;}
+  if(STATE.plan!=='free'&&!q.trim()){set({err:'相談内容を入力してください。'});return;}
+  const form={name:nm,gender:gd,bd,bt,bp,theme:th,question:q};
+  const[by,bm,bday]=bd.split('-').map(Number);
+  const bh=parseInt((bt||'12:00').split(':')[0])||12;
+  const now=new Date(),cy=now.getFullYear(),cm=now.getMonth()+1,cd=now.getDate(),ch=now.getHours();
+  const z=calcZ(by,bm,bday,bh),qm=calcQ(cy,cm,cd,ch);
+  const dow=["日","月","火","水","木","金","土"][now.getDay()];
+  const plan=STATE.plan;
+  const sysMap={free:SYS_FREE,sub:SYS_SUB,premium:SYS_PREM};
+  const maxTok={free:700,sub:1400,premium:2500}[plan];
+  const prompt=plan==='free'
+    ?cy+"年"+cm+"月"+cd+"日（"+dow+"曜）\n生年月日:"+bd+"\n紫微斗数:年干支:"+z.ys+z.yb+" 命星:"+z.ming.main+"("+z.ming.br+")\n奇門遁甲:日門:"+qm.gate+" 日星:"+qm.star+" 吉凶:"+qm.ji+" 吉方:"+qm.dir+"方\n今日の運勢を鑑定してください。"
+    :"【依頼者】"+(nm||"匿名")+" 性別:"+gd+" 生年月日:"+bd+" "+bt+" 出生地:"+bp+" テーマ:"+th+"\n相談:"+q+"\n紫微斗数:年干支:"+z.ys+z.yb+" 命宮:"+z.ming.main+"("+z.ming.br+") 財帛宮:"+z.cai.main+" 官禄宮:"+z.guan.main+"\n奇門遁甲:時門:"+qm.gate+" 時星:"+qm.star+" 吉凶:"+qm.ji+" 吉方:"+qm.dir+"方\n鑑定してください。";
+  const msgsList={free:["生年月日から運勢を算出中…","今日の流れを読み解き中…"],sub:["命盤を算出中…","時盤を展開中…","AIが統合分析中…"],premium:["魂の深層を読み解き中…","宇宙のメッセージを解読中…","プレミアム鑑定書を作成中…"]}[plan];
+  let li=0;set({step:'loading',err:'',loadMsg:msgsList[0]});
+  const ti=setInterval(()=>{li=(li+1)%msgsList.length;STATE.loadMsg=msgsList[li];const el=document.querySelector('[style*="animation:pu"]');if(el)el.textContent=msgsList[li];},1400);
+  let ai;
+  try{
+    const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:maxTok,system:sysMap[plan],messages:[{role:'user',content:prompt}]})});
+    if(res.ok){const data=await res.json();const raw=(data.content||[]).map(b=>b.text||'').join('');try{ai=JSON.parse(raw.replace(/^```json|^```|```$/gm,'').trim());}catch{ai=plan==='free'?fallbackFree(form,z,qm):plan==='sub'?fallbackSub(form,z,qm):fallbackPrem(form,z,qm);}}
+    else{ai=plan==='free'?fallbackFree(form,z,qm):plan==='sub'?fallbackSub(form,z,qm):fallbackPrem(form,z,qm);}
+  }catch{ai=plan==='free'?fallbackFree(form,z,qm):plan==='sub'?fallbackSub(form,z,qm):fallbackPrem(form,z,qm);}
+  clearInterval(ti);
+  set({step:'result',result:{id:Date.now(),date:new Date().toLocaleString('ja-JP'),plan,form,z,qm,ai}});}
+render();
+</script>
+</body>
+</html>
